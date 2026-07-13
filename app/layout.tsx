@@ -6,9 +6,9 @@ export const metadata: Metadata = {
   title: "CaryGo — Marketing & Sales Ledger",
   description: "Record marketing activity, track daily sales, manage orders, and store receipts.",
   icons: {
-    icon: "/favicon.svg",
+    icon: "/icon-192.png",
     shortcut: "/favicon.svg",
-    apple: "/favicon.svg",
+    apple: "/icon-192.png",
   },
   manifest: "/manifest.json",
   appleWebApp: {
@@ -30,7 +30,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en">
       <head>
         <meta name="msapplication-TileColor" content="#f97316" />
-        <meta name="msapplication-TileImage" content="/favicon.svg" />
+        <meta name="msapplication-TileImage" content="/icon-192.png" />
+        <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+        <link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png" />
+        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `if ('serviceWorker' in navigator) { window.addEventListener('load', () => { navigator.serviceWorker.register('/sw.js'); }); }`,
+          }}
+        />
       </head>
       <body>
         <ClientLayout>{children}</ClientLayout>

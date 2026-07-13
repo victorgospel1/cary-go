@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CaryGo — Offline</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #fff 0%, #fff7ed 100%); }
+    .card { text-align: center; padding: 3rem 2rem; }
+    .icon { width: 80px; height: 80px; margin: 0 auto 1.5rem; background: linear-gradient(135deg, #f97316, #ea580c); border-radius: 20px; display: flex; align-items: center; justify-content: center; }
+    .icon span { color: white; font-size: 2.5rem; font-weight: bold; }
+    h1 { font-size: 1.5rem; color: #1e293b; margin-bottom: 0.5rem; }
+    p { color: #64748b; font-size: 0.95rem; line-height: 1.6; max-width: 320px; margin: 0 auto 1.5rem; }
+    button { background: linear-gradient(135deg, #f97316, #ea580c); color: white; border: none; padding: 0.75rem 2rem; border-radius: 12px; font-size: 1rem; font-weight: 600; cursor: pointer; }
+    button:hover { opacity: 0.9; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="icon"><span>C</span></div>
+    <h1>You're Offline</h1>
+    <p>CaryGo needs an internet connection to sync your data. Please check your connection and try again.</p>
+    <button onclick="location.reload()">Try Again</button>
+  </div>
+</body>
+</html>

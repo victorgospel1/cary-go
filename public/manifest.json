@@ -4,7 +4,7 @@
   "description": "Record marketing activity, track daily sales, manage orders, and store receipts.",
   "start_url": "/",
   "scope": "/",
-  "id": "/",
+  "id": "carygo-app",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#ffffff",
@@ -13,6 +13,7 @@
   "dir": "ltr",
   "categories": ["business", "finance", "productivity"],
   "prefer_related_applications": false,
+  "display_override": ["standalone", "minimal-ui"],
   "icons": [
     {
       "src": "/icon-192.png",
@@ -37,12 +38,6 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
-    },
-    {
-      "src": "/favicon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any"
     }
   ],
   "screenshots": [

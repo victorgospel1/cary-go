@@ -13,8 +13,8 @@ build/
 .env.local
 .env.*.local
 
-# convex generated
-convex/_generated/
+# convex generated (keep api files for Vercel build)
+convex/_generated/ai/
 
 # debug
 npm-debug.log*

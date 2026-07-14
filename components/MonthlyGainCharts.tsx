@@ -14,6 +14,7 @@ import {
   Cell,
   Legend,
 } from "recharts";
+import { formatNaira } from "@/lib/format";
 
 type Summary = {
   date: string;
@@ -24,17 +25,8 @@ type Summary = {
 
 const COLORS = ["#f97316", "#10b981", "#8b5cf6", "#06b6d4", "#f43f5e", "#eab308"];
 
-function formatShortDate(dateKey: string) {
-  const d = new Date(dateKey + "T00:00:00");
-  return d.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
-}
-
-function formatMonth(dateKey: string) {
-  const d = new Date(dateKey + "T00:00:00");
-  return d.toLocaleDateString("en-GB", { month: "short", year: "numeric" });
-}
-
-function formatNairaShort(amount: number) {
+function formatNairaAxis(amount: number) {
+  if (amount >= 1_000_000_000) return `₦${(amount / 1_000_000_000).toFixed(1)}B`;
   if (amount >= 1_000_000) return `₦${(amount / 1_000_000).toFixed(1)}M`;
   if (amount >= 1_000) return `₦${(amount / 1_000).toFixed(1)}K`;
   return `₦${amount}`;
@@ -47,7 +39,7 @@ const CustomTooltip = ({ active, payload, label }: any) => {
         <p className="text-xs font-medium text-surface-500 mb-1">{label}</p>
         {payload.map((entry: any, i: number) => (
           <p key={i} className="text-sm font-semibold" style={{ color: entry.color }}>
-            {entry.name}: {entry.name.includes("Amount") || entry.name.includes("Revenue") || entry.name.includes("Total") ? `₦${entry.value.toLocaleString()}` : entry.value}
+            {entry.name}: {entry.name.includes("Amount") || entry.name.includes("Revenue") || entry.name.includes("Total") ? formatNaira(entry.value) : entry.value.toLocaleString()}
           </p>
         ))}
       </div>
@@ -79,12 +71,16 @@ export function MonthlyGainBarChart({ summaries }: { summaries: Summary[] }) {
     return Array.from(byMonth.entries())
       .sort((a, b) => a[0].localeCompare(b[0]))
       .slice(-6)
-      .map(([key, data]) => ({
-        month: formatMonth(key),
-        "Total Revenue": data.amount,
-        "Units Sold": data.quantity,
-        "Sales Count": data.count,
-      }));
+      .map(([key, data]) => {
+        const d = new Date(key + "-01T00:00:00");
+        const month = d.toLocaleDateString("en-GB", { month: "short", year: "numeric", timeZone: "Africa/Lagos" });
+        return {
+          month,
+          "Total Revenue": data.amount,
+          "Units Sold": data.quantity,
+          "Sales Count": data.count,
+        };
+      });
   }, [summaries]);
 
   if (monthlyData.length === 0) return null;
@@ -115,7 +111,7 @@ export function MonthlyGainBarChart({ summaries }: { summaries: Summary[] }) {
             tick={{ fontSize: 12, fill: "#a1a1aa" }}
             axisLine={false}
             tickLine={false}
-            tickFormatter={formatNairaShort}
+            tickFormatter={formatNairaAxis}
           />
           <Tooltip content={<CustomTooltip />} />
           <Bar dataKey="Total Revenue" fill="#f97316" radius={[6, 6, 0, 0]} maxBarSize={48} />
@@ -138,10 +134,14 @@ export function MonthlyGainPieChart({ summaries }: { summaries: Summary[] }) {
     return Array.from(byMonth.entries())
       .sort((a, b) => b[0].localeCompare(a[0]))
       .slice(0, 6)
-      .map(([key, amount]) => ({
-        name: formatMonth(key),
-        value: amount,
-      }));
+      .map(([key, amount]) => {
+        const d = new Date(key + "-01T00:00:00");
+        const month = d.toLocaleDateString("en-GB", { month: "short", year: "numeric", timeZone: "Africa/Lagos" });
+        return {
+          name: month,
+          value: amount,
+        };
+      });
   }, [summaries]);
 
   if (monthlyData.length === 0) return null;
@@ -177,7 +177,7 @@ export function MonthlyGainPieChart({ summaries }: { summaries: Summary[] }) {
             ))}
           </Pie>
           <Tooltip
-            formatter={(value: any) => [`₦${Number(value).toLocaleString()}`, "Revenue"]}
+            formatter={(value: any) => [formatNaira(Number(value)), "Revenue"]}
             contentStyle={{
               background: "rgba(255,255,255,0.95)",
               border: "1px solid #e4e4e7",

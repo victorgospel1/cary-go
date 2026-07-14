@@ -1,4 +1,4 @@
-import { formatNaira } from "@/lib/format";
+import { formatNaira, formatNairaFull } from "@/lib/format";
 
 export default function ProfitCard({
   totalAmount,
@@ -7,6 +7,9 @@ export default function ProfitCard({
   totalAmount: number;
   totalQuantity: number;
 }) {
+  const display = formatNaira(totalAmount);
+  const isLarge = display.length > 14;
+
   return (
     <div className="stat-card group">
       <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
@@ -19,11 +22,16 @@ export default function ProfitCard({
           </div>
           <span className="badge bg-emerald-50 text-emerald-600">Summary</span>
         </div>
-        <div className="font-display text-3xl font-bold text-surface-900 tracking-tight">
-          {formatNaira(totalAmount)}
+        <div
+          className="font-display font-bold text-surface-900 tracking-tight leading-tight"
+          title={formatNairaFull(totalAmount)}
+        >
+          <span className={isLarge ? "text-xl sm:text-2xl" : "text-3xl"}>
+            {display}
+          </span>
         </div>
         <p className="text-surface-400 text-sm mt-1.5">
-          {totalQuantity} {totalQuantity === 1 ? "unit" : "units"} total
+          {totalQuantity.toLocaleString()} {totalQuantity === 1 ? "unit" : "units"} total
         </p>
       </div>
     </div>

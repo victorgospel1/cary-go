@@ -33,6 +33,16 @@ export const togglePaid = mutation({
   },
 });
 
+export const bulkMarkPaid = mutation({
+  args: { ids: v.array(v.id("orders")), paid: v.boolean() },
+  handler: async (ctx, args) => {
+    for (const id of args.ids) {
+      await ctx.db.patch(id, { paid: args.paid });
+    }
+    return args.ids.length;
+  },
+});
+
 export const listAll = query({
   args: { userId: v.id("users") },
   handler: async (ctx, args) => {

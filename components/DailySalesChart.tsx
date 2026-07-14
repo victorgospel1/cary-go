@@ -10,6 +10,7 @@ import {
   Tooltip,
   ResponsiveContainer,
 } from "recharts";
+import { formatNaira } from "@/lib/format";
 
 type Summary = {
   date: string;
@@ -18,12 +19,8 @@ type Summary = {
   count: number;
 };
 
-function formatShortDate(dateKey: string) {
-  const d = new Date(dateKey + "T00:00:00");
-  return d.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
-}
-
-function formatNairaShort(amount: number) {
+function formatNairaAxis(amount: number) {
+  if (amount >= 1_000_000_000) return `₦${(amount / 1_000_000_000).toFixed(1)}B`;
   if (amount >= 1_000_000) return `₦${(amount / 1_000_000).toFixed(1)}M`;
   if (amount >= 1_000) return `₦${(amount / 1_000).toFixed(1)}K`;
   return `₦${amount}`;
@@ -36,7 +33,7 @@ const CustomTooltip = ({ active, payload, label }: any) => {
         <p className="text-xs font-medium text-surface-500 mb-1">{label}</p>
         {payload.map((entry: any, i: number) => (
           <p key={i} className="text-sm font-semibold" style={{ color: entry.color }}>
-            {entry.name}: {entry.name === "Revenue" ? `₦${entry.value.toLocaleString()}` : entry.value}
+            {entry.name}: {entry.name === "Revenue" ? formatNaira(entry.value) : entry.value.toLocaleString()}
           </p>
         ))}
       </div>
@@ -50,12 +47,16 @@ export default function DailySalesChart({ summaries }: { summaries: Summary[] })
     return summaries
       .slice(0, 14)
       .reverse()
-      .map((s) => ({
-        date: formatShortDate(s.date),
-        Revenue: s.totalAmount,
-        Items: s.totalQuantity,
-        Sales: s.count,
-      }));
+      .map((s) => {
+        const d = new Date(s.date + "T00:00:00");
+        const label = d.toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "Africa/Lagos" });
+        return {
+          date: label,
+          Revenue: s.totalAmount,
+          Items: s.totalQuantity,
+          Sales: s.count,
+        };
+      });
   }, [summaries]);
 
   if (dailyData.length === 0) return null;
@@ -89,7 +90,7 @@ export default function DailySalesChart({ summaries }: { summaries: Summary[] })
             tick={{ fontSize: 12, fill: "#a1a1aa" }}
             axisLine={false}
             tickLine={false}
-            tickFormatter={formatNairaShort}
+            tickFormatter={formatNairaAxis}
           />
           <Tooltip content={<CustomTooltip />} />
           <Bar dataKey="Revenue" fill="#06b6d4" radius={[6, 6, 0, 0]} maxBarSize={40} />

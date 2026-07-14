@@ -1,6 +1,9 @@
-import { formatNaira } from "@/lib/format";
+import { formatNaira, formatNairaFull } from "@/lib/format";
 
 export default function RevenueCard({ amount }: { amount: number }) {
+  const display = formatNaira(amount);
+  const isLarge = display.length > 14;
+
   return (
     <div className="stat-card group">
       <div className="absolute inset-0 bg-gradient-to-br from-brand-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
@@ -13,8 +16,13 @@ export default function RevenueCard({ amount }: { amount: number }) {
           </div>
           <span className="badge bg-brand-50 text-brand-600">Revenue</span>
         </div>
-        <div className="font-display text-3xl font-bold text-surface-900 tracking-tight">
-          {formatNaira(amount)}
+        <div
+          className="font-display font-bold text-surface-900 tracking-tight leading-tight"
+          title={formatNairaFull(amount)}
+        >
+          <span className={isLarge ? "text-xl sm:text-2xl" : "text-3xl"}>
+            {display}
+          </span>
         </div>
         <p className="text-surface-400 text-sm mt-1.5">Total value of goods</p>
       </div>

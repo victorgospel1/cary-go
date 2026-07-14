@@ -31,6 +31,13 @@ export default function EditEntryModal({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
+  function sanitizeAmount(v: string) {
+    return v.replace(/[^0-9.]/g, "").replace(/(\..*)\./g, "$1");
+  }
+  function sanitizeQty(v: string) {
+    return v.replace(/[^0-9]/g, "");
+  }
+
   useEffect(() => {
     function handleEsc(e: KeyboardEvent) {
       if (e.key === "Escape") onClose();
@@ -116,11 +123,11 @@ export default function EditEntryModal({
                 Amount (₦)
               </label>
               <input
-                type="number"
+                type="text"
                 inputMode="decimal"
                 placeholder="0"
                 value={amount}
-                onChange={(e) => setAmount(e.target.value)}
+                onChange={(e) => setAmount(sanitizeAmount(e.target.value))}
                 className="w-full bg-orange-50/50 border border-orange-200/60 rounded-lg px-3 py-2.5 text-sm text-orange-600 placeholder:text-neutral-400 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/15 outline-none transition-colors"
               />
             </div>
@@ -129,11 +136,11 @@ export default function EditEntryModal({
                 Quantity
               </label>
               <input
-                type="number"
+                type="text"
                 inputMode="numeric"
                 placeholder="0"
                 value={quantity}
-                onChange={(e) => setQuantity(e.target.value)}
+                onChange={(e) => setQuantity(sanitizeQty(e.target.value))}
                 className="w-full bg-orange-50/50 border border-orange-200/60 rounded-lg px-3 py-2.5 text-sm text-orange-600 placeholder:text-neutral-400 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/15 outline-none transition-colors"
               />
             </div>

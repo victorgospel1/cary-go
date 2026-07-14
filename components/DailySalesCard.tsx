@@ -1,3 +1,5 @@
+import { formatNaira, formatNairaFull } from "@/lib/format";
+
 export default function DailySalesCard({
   totalQuantity,
   entryCount,
@@ -18,7 +20,7 @@ export default function DailySalesCard({
           <span className="badge bg-violet-50 text-violet-600">Daily</span>
         </div>
         <div className="font-display text-3xl font-bold text-surface-900 tracking-tight">
-          {totalQuantity}
+          {totalQuantity.toLocaleString()}
           <span className="text-lg font-medium text-surface-400 ml-1">
             {totalQuantity === 1 ? "item" : "items"}
           </span>

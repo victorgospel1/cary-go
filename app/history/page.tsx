@@ -41,20 +41,20 @@ export default function HistoryPage() {
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
           <div className="stat-card">
             <div className="text-xs font-semibold text-surface-400 uppercase tracking-wider mb-2">All-Time Revenue</div>
-            <div className="font-display text-2xl font-bold text-surface-900">
+            <div className="font-display text-2xl font-bold text-surface-900 leading-tight" title={formatNaira(grandTotals.totalAmount)}>
               {formatNaira(grandTotals.totalAmount)}
             </div>
           </div>
           <div className="stat-card">
             <div className="text-xs font-semibold text-surface-400 uppercase tracking-wider mb-2">Total Units</div>
             <div className="font-display text-2xl font-bold text-emerald-600">
-              {grandTotals.totalQuantity}
+              {grandTotals.totalQuantity.toLocaleString()}
             </div>
           </div>
           <div className="stat-card">
             <div className="text-xs font-semibold text-surface-400 uppercase tracking-wider mb-2">Total Sales</div>
             <div className="font-display text-2xl font-bold text-violet-600">
-              {grandTotals.count}
+              {grandTotals.count.toLocaleString()}
             </div>
           </div>
           <div className="stat-card">
@@ -68,13 +68,13 @@ export default function HistoryPage() {
 
       {summaries && summaries.length > 0 && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <MonthlyGainBarChart summaries={summaries} />
-          <MonthlyGainPieChart summaries={summaries} />
+          <MonthlyGainBarChart key={`bar-${summaries.length}`} summaries={summaries} />
+          <MonthlyGainPieChart key={`pie-${summaries.length}`} summaries={summaries} />
         </div>
       )}
 
       {summaries && summaries.length > 0 && (
-        <DailySalesChart summaries={summaries} />
+        <DailySalesChart key={`daily-${summaries.length}`} summaries={summaries} />
       )}
 
       <div>
@@ -125,16 +125,16 @@ export default function HistoryPage() {
                   </div>
                   <div className="flex gap-3 mt-1">
                     <span className="text-xs text-emerald-600 font-medium">
-                      {day.totalQuantity} {day.totalQuantity === 1 ? "unit" : "units"}
+                      {day.totalQuantity.toLocaleString()} {day.totalQuantity === 1 ? "unit" : "units"}
                     </span>
                     <span className="text-xs text-surface-400">
-                      {day.count} {day.count === 1 ? "sale" : "sales"}
+                      {day.count.toLocaleString()} {day.count === 1 ? "sale" : "sales"}
                     </span>
                   </div>
                 </div>
               </div>
               <div className="text-right">
-                <div className="text-brand-600 font-bold text-sm">
+                <div className="text-brand-600 font-bold text-sm" title={formatNaira(day.totalAmount)}>
                   {formatNaira(day.totalAmount)}
                 </div>
               </div>

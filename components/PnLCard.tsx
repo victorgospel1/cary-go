@@ -1,4 +1,4 @@
-import { formatNaira } from "@/lib/format";
+import { formatNaira, formatNairaFull } from "@/lib/format";
 
 export default function PnLCard({
   label,
@@ -14,6 +14,8 @@ export default function PnLCard({
   count?: number;
 }) {
   const isProfit = profit >= 0;
+  const profitDisplay = formatNaira(profit);
+  const isLarge = profitDisplay.length > 14;
 
   return (
     <div
@@ -33,12 +35,15 @@ export default function PnLCard({
       </div>
 
       <div
-        className={`font-display text-3xl font-bold mb-4 ${
+        className={`font-display font-bold mb-4 ${
           isProfit ? "text-profit" : "text-loss"
         }`}
+        title={`${isProfit ? "+" : ""}${formatNairaFull(profit)}`}
       >
-        {isProfit ? "+" : ""}
-        {formatNaira(profit)}
+        <span className={isLarge ? "text-xl sm:text-2xl" : "text-3xl"}>
+          {isProfit ? "+" : ""}
+          {profitDisplay}
+        </span>
         <span className="text-sm font-mono font-normal text-white/30 ml-2">
           {isProfit ? "profit" : "loss"}
         </span>

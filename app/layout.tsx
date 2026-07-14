@@ -11,6 +11,9 @@ export const metadata: Metadata = {
     apple: "/icon-192.png",
   },
   manifest: "/manifest.json",
+  other: {
+    "timezone": "Africa/Lagos",
+  },
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
@@ -27,7 +30,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
         <meta name="msapplication-TileColor" content="#f97316" />
         <meta name="msapplication-TileImage" content="/icon-192.png" />

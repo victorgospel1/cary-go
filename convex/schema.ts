@@ -12,7 +12,7 @@ export default defineSchema({
   entries: defineTable({
     userId: v.id("users"),
     date: v.string(),
-    type: v.optional(v.union(v.literal("sale"), v.literal("expense"))),
+    type: v.union(v.literal("sale"), v.literal("expense")),
     description: v.optional(v.string()),
     amount: v.number(),
     quantity: v.number(),

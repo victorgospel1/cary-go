@@ -194,7 +194,7 @@ export default function OrderList({ orders, user }: { orders: Order[]; user: { u
         {filtered.map((order) => (
           <div
             key={order._id}
-            className={`glass-card px-5 py-4 flex items-center justify-between gap-4 group hover:shadow-card-hover transition-all duration-300 ${
+            className={`glass-card px-5 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4 group hover:shadow-card-hover transition-all duration-300 ${
               order.paid ? "border-l-4 border-l-emerald-400" : "border-l-4 border-l-rose-400"
             } ${selected.has(order._id) ? "ring-2 ring-brand-400 ring-offset-1" : ""}`}
           >
@@ -246,14 +246,12 @@ export default function OrderList({ orders, user }: { orders: Order[]; user: { u
               </div>
             </div>
 
-            <div className="flex items-center gap-2 shrink-0">
-              <div className="text-right mr-1">
-                <div className="text-brand-600 font-bold text-sm">
-                  {formatNaira(order.amount)}
-                </div>
+            <div className="flex items-center justify-between sm:justify-end gap-3 sm:gap-2 shrink-0 sm:text-right">
+              <div className="text-brand-600 font-bold text-sm">
+                {formatNaira(order.amount)}
               </div>
               {!bulkMode && (
-                <>
+                <div className="flex items-center gap-2">
                   <button
                     onClick={() => togglePaid({ id: order._id, paid: !order.paid, userId: user.userId as any })}
                     className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all duration-200 border ${
@@ -267,13 +265,13 @@ export default function OrderList({ orders, user }: { orders: Order[]; user: { u
                   <button
                     onClick={() => confirmDelete(order._id)}
                     aria-label={`Delete order: ${order.customerName}`}
-                    className="w-8 h-8 rounded-xl flex items-center justify-center text-surface-300 hover:text-rose-500 hover:bg-rose-50 transition-all duration-200 opacity-0 group-hover:opacity-100"
+                    className="w-8 h-8 rounded-xl flex items-center justify-center text-surface-300 hover:text-rose-500 hover:bg-rose-50 transition-all duration-200 sm:opacity-0 sm:group-hover:opacity-100"
                   >
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
                       <path strokeLinecap="round" strokeLinejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
                     </svg>
                   </button>
-                </>
+                </div>
               )}
             </div>
           </div>
@@ -290,7 +288,7 @@ export default function OrderList({ orders, user }: { orders: Order[]; user: { u
       {deleting && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 backdrop-blur-sm">
           <div className="w-full max-w-sm mx-4 rounded-2xl bg-white shadow-2xl p-6 space-y-4">
-            <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
               <div className="w-10 h-10 rounded-2xl bg-rose-100 flex items-center justify-center shrink-0">
                 <svg className="w-5 h-5 text-rose-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />

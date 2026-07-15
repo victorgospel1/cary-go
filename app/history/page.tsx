@@ -71,7 +71,7 @@ export default function HistoryPage() {
       </div>
 
       {summaries && summaries.length > 0 && (
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div className="stat-card">
             <div className="text-xs font-semibold text-surface-400 uppercase tracking-wider mb-2">Total Sales</div>
             <div className="font-display text-2xl font-bold text-emerald-600 leading-tight">
@@ -103,7 +103,7 @@ export default function HistoryPage() {
       {summaries && summaries.length > 0 && (
         <div className="glass-card p-5">
           <h3 className="text-xs font-semibold text-surface-400 uppercase tracking-wider mb-3">All-Time by Payment Method</h3>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div>
               <div className="text-sm font-bold text-surface-900">{formatNaira(grandTotals.cashSales)}</div>
               <div className="text-xs text-surface-400">Cash Sales</div>

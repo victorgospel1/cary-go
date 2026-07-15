@@ -44,7 +44,7 @@ export default function OrdersPage() {
 
       {/* Stats */}
       {orders && orders.length > 0 && (
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div className="stat-card">
             <div className="text-xs font-semibold text-surface-400 uppercase tracking-wider mb-2">Total Orders</div>
             <div className="font-display text-2xl font-bold text-surface-900">{orders.length}</div>
@@ -67,7 +67,7 @@ export default function OrdersPage() {
       )}
 
       {/* Action Buttons */}
-      <div className="flex gap-3">
+      <div className="flex flex-col sm:flex-row gap-3">
         <button
           onClick={() => setShowForm(true)}
           className="btn-primary flex-1"

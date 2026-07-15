@@ -42,7 +42,7 @@ export default function EntriesPage() {
       </div>
 
       {entries && entries.length > 0 && (
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div className="stat-card">
             <div className="text-xs font-semibold text-surface-400 uppercase tracking-wider mb-2">Total Sales</div>
             <div className="font-display text-xl font-bold text-emerald-600">

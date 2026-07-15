@@ -50,7 +50,7 @@ export default function TodayPage() {
 
       <ImageSlideshow />
 
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="stat-card">
           <div className="relative">
             <div className="flex items-center justify-between mb-3">
@@ -127,7 +127,7 @@ export default function TodayPage() {
       {summary && (summary.cashSales > 0 || summary.transferSales > 0 || summary.posSales > 0) && (
         <div className="glass-card p-5">
           <h3 className="text-xs font-semibold text-surface-400 uppercase tracking-wider mb-3">Sales by Payment Method</h3>
-          <div className="grid grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="flex items-center gap-3">
               <div className="w-9 h-9 rounded-xl bg-emerald-50 flex items-center justify-center">
                 <svg className="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>

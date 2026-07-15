@@ -12,16 +12,16 @@ export default defineSchema({
   entries: defineTable({
     userId: v.id("users"),
     date: v.string(),
-    type: v.union(v.literal("sale"), v.literal("expense")),
-    description: v.string(),
+    type: v.optional(v.union(v.literal("sale"), v.literal("expense"))),
+    description: v.optional(v.string()),
     amount: v.number(),
     quantity: v.number(),
-    paymentMethod: v.union(
+    paymentMethod: v.optional(v.union(
       v.literal("cash"),
       v.literal("transfer"),
       v.literal("pos"),
       v.literal("credit")
-    ),
+    )),
     note: v.optional(v.string()),
     createdAt: v.number(),
   })

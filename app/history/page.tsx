@@ -158,7 +158,8 @@ export default function HistoryPage() {
           </div>
         )}
 
-        <div className="overflow-x-auto">
+        {/* Desktop Table */}
+        <div className="hidden sm:block overflow-x-auto">
           {summaries && summaries.length > 0 && (
             <table className="w-full text-sm">
               <thead>
@@ -174,7 +175,7 @@ export default function HistoryPage() {
                 </tr>
               </thead>
               <tbody>
-                {summaries.map((day, index) => {
+                {summaries.map((day) => {
                   const net = day.sales - day.expenses;
                   return (
                     <tr
@@ -199,6 +200,53 @@ export default function HistoryPage() {
               </tbody>
             </table>
           )}
+        </div>
+
+        {/* Mobile Cards */}
+        <div className="sm:hidden space-y-3">
+          {summaries && summaries.map((day) => {
+            const net = day.sales - day.expenses;
+            return (
+              <div key={day.date} className="glass-card p-4 space-y-3">
+                <div className="flex items-center justify-between">
+                  <div className="font-semibold text-surface-900 text-sm">{formatDateLabel(day.date)}</div>
+                  <div className={`font-bold text-sm ${net >= 0 ? "text-emerald-700" : "text-rose-700"}`}>
+                    {formatNaira(net)}
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-2 text-xs">
+                  <div className="bg-emerald-50 rounded-xl px-3 py-2">
+                    <div className="text-surface-400">Sales</div>
+                    <div className="font-bold text-emerald-600">{formatNaira(day.sales)}</div>
+                  </div>
+                  <div className="bg-rose-50 rounded-xl px-3 py-2">
+                    <div className="text-surface-400">Expenses</div>
+                    <div className="font-bold text-rose-600">{formatNaira(day.expenses)}</div>
+                  </div>
+                  <div className="bg-white rounded-xl px-3 py-2 border border-surface-100">
+                    <div className="text-surface-400">Cash</div>
+                    <div className="font-semibold text-surface-700">{formatNaira(day.cashSales)}</div>
+                  </div>
+                  <div className="bg-white rounded-xl px-3 py-2 border border-surface-100">
+                    <div className="text-surface-400">Transfer</div>
+                    <div className="font-semibold text-surface-700">{formatNaira(day.transferSales)}</div>
+                  </div>
+                  {day.posSales > 0 && (
+                    <div className="bg-white rounded-xl px-3 py-2 border border-surface-100">
+                      <div className="text-surface-400">POS</div>
+                      <div className="font-semibold text-surface-700">{formatNaira(day.posSales)}</div>
+                    </div>
+                  )}
+                  {day.creditSales > 0 && (
+                    <div className="bg-amber-50 rounded-xl px-3 py-2">
+                      <div className="text-surface-400">Credit</div>
+                      <div className="font-semibold text-amber-600">{formatNaira(day.creditSales)}</div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            );
+          })}
         </div>
       </div>
     </div>

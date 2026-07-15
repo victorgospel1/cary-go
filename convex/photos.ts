@@ -16,8 +16,11 @@ export const add = mutation({
 });
 
 export const remove = mutation({
-  args: { id: v.id("photos") },
+  args: { id: v.id("photos"), userId: v.id("users") },
   handler: async (ctx, args) => {
+    const photo = await ctx.db.get(args.id);
+    if (!photo) throw new Error("Photo not found.");
+    if (photo.userId !== args.userId) throw new Error("Unauthorized.");
     await ctx.db.delete(args.id);
   },
 });

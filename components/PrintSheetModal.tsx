@@ -40,11 +40,58 @@ export default function PrintSheetModal({
   const unpaidCustomers = [...new Set(unpaidOrders.map((o) => o.customerName))];
   const paidCustomers = [...new Set(paidOrders.map((o) => o.customerName))];
 
+  const now = new Date().toLocaleString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: "Africa/Lagos",
+  }) + " WAT";
+
+  function escapeHtml(str: string): string {
+    return str
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#039;");
+  }
+
   function handlePrint() {
-    const printContent = document.getElementById("print-sheet-content");
-    if (!printContent) return;
     const w = window.open("", "_blank", "width=800,height=900");
     if (!w) return;
+
+    const allRows = orders.map((o, i) => `
+      <tr>
+        <td>${i + 1}</td>
+        <td>${escapeHtml(o.customerName)}</td>
+        <td>${escapeHtml(o.item)}</td>
+        <td>${o.quantity}</td>
+        <td>${formatNaira(o.amount)}</td>
+        <td style="color:${o.paid ? "#059669" : "#dc2626"};font-weight:600">${o.paid ? "Paid" : "Owing"}</td>
+      </tr>
+    `).join("");
+
+    const customerRows = uniqueCustomers.map((name) => {
+      const customerOrders = orders.filter((o) => o.customerName === name);
+      const customerTotal = customerOrders.reduce((s, o) => s + o.amount, 0);
+      const hasUnpaid = customerOrders.some((o) => !o.paid);
+      return `<tr><td>${escapeHtml(name)}</td><td>${formatNaira(customerTotal)}</td><td style="color:${hasUnpaid ? "#dc2626" : "#059669"};font-weight:600">${hasUnpaid ? "Has Owing" : "Fully Paid"}</td></tr>`;
+    }).join("");
+
+    const unpaidRows = unpaidCustomers.map((name) => {
+      const owing = unpaidOrders.filter((o) => o.customerName === name);
+      const owedTotal = owing.reduce((s, o) => s + o.amount, 0);
+      return `<tr><td>${escapeHtml(name)}</td><td style="color:#dc2626;font-weight:600">${formatNaira(owedTotal)}</td><td>${owing.map((o) => escapeHtml(o.item)).join(", ")}</td></tr>`;
+    }).join("");
+
+    const paidRows = paidCustomers.map((name) => {
+      const paidList = paidOrders.filter((o) => o.customerName === name);
+      const paidTotal = paidList.reduce((s, o) => s + o.amount, 0);
+      return `<tr><td>${escapeHtml(name)}</td><td style="color:#059669;font-weight:600">${formatNaira(paidTotal)}</td><td>${paidList.map((o) => escapeHtml(o.item)).join(", ")}</td></tr>`;
+    }).join("");
+
     w.document.write(`
       <html><head><title>CaryGo - Payment Report</title>
       <style>
@@ -64,21 +111,25 @@ export default function PrintSheetModal({
         .total { color: #c2410c; }
         @media print { body { padding: 12px; } }
       </style></head><body>
-      ${printContent.innerHTML}
+      <h1>CaryGo Payment Report</h1>
+      <p class="meta">Generated: ${escapeHtml(now)} | Total Orders: ${orders.length}</p>
+      <div class="summary-box">
+        <div class="summary-item"><div class="label">Total Revenue</div><div class="value total">${formatNaira(totalRevenue)}</div></div>
+        <div class="summary-item"><div class="label">Paid (${paidOrders.length})</div><div class="value paid">${formatNaira(totalPaid)}</div></div>
+        <div class="summary-item"><div class="label">Owing (${unpaidOrders.length})</div><div class="value unpaid">${formatNaira(totalUnpaid)}</div></div>
+      </div>
+      <h2>All Orders (${orders.length})</h2>
+      ${orders.length > 0 ? `<table><thead><tr><th>#</th><th>Customer</th><th>Item</th><th>Qty</th><th>Amount</th><th>Status</th></tr></thead><tbody>${allRows}</tbody></table>` : "<p>No orders found.</p>"}
+      <h2>Customers Summary</h2>
+      <table><thead><tr><th>Customer</th><th>Total Spent</th><th>Status</th></tr></thead><tbody>${customerRows}</tbody></table>
+      ${unpaidCustomers.length > 0 ? `<h2>People Owing (${unpaidCustomers.length})</h2><table><thead><tr><th>Customer</th><th>Owed Amount</th><th>Items</th></tr></thead><tbody>${unpaidRows}</tbody></table>` : ""}
+      ${paidCustomers.length > 0 ? `<h2>People Who Paid (${paidCustomers.length})</h2><table><thead><tr><th>Customer</th><th>Amount Paid</th><th>Items</th></tr></thead><tbody>${paidRows}</tbody></table>` : ""}
+      <p class="meta" style="margin-top:24px">Total Revenue: ${formatNaira(totalRevenue)} | Paid: ${formatNaira(totalPaid)} | Owing: ${formatNaira(totalUnpaid)}</p>
       </body></html>
     `);
     w.document.close();
     setTimeout(() => w.print(), 300);
   }
-
-  const now = new Date().toLocaleString("en-GB", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-    timeZone: "Africa/Lagos",
-  }) + " WAT";
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 backdrop-blur-sm">

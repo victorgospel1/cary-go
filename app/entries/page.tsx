@@ -4,9 +4,9 @@ import { useState } from "react";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { useAuth } from "@/components/AuthProvider";
+import { formatNaira } from "@/lib/format";
 import EntryForm from "@/components/EntryForm";
 import EntryList from "@/components/EntryList";
-import { exportEntriesCSV } from "@/lib/export";
 
 export default function EntriesPage() {
   const { user } = useAuth();
@@ -16,16 +16,56 @@ export default function EntriesPage() {
     user ? { userId: user.userId as any } : "skip"
   );
 
+  const totals = (entries ?? []).reduce(
+    (acc, e) => {
+      if (e.type === "sale") {
+        acc.sales += e.amount;
+        acc.salesCount += 1;
+      } else {
+        acc.expenses += e.amount;
+        acc.expenseCount += 1;
+      }
+      return acc;
+    },
+    { sales: 0, expenses: 0, salesCount: 0, expenseCount: 0 }
+  );
+
   return (
     <div className="space-y-6 animate-fade-in">
       <div>
         <h1 className="font-display text-2xl font-bold text-surface-900">
-          All Entries
+          All Transactions
         </h1>
         <p className="text-surface-400 text-sm mt-1">
-          Every record you&apos;ve logged, newest first.
+          Every sale and expense you&apos;ve recorded.
         </p>
       </div>
+
+      {entries && entries.length > 0 && (
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+          <div className="stat-card">
+            <div className="text-xs font-semibold text-surface-400 uppercase tracking-wider mb-2">Total Sales</div>
+            <div className="font-display text-xl font-bold text-emerald-600">
+              {formatNaira(totals.sales)}
+            </div>
+            <div className="text-xs text-surface-400 mt-1">{totals.salesCount} transactions</div>
+          </div>
+          <div className="stat-card">
+            <div className="text-xs font-semibold text-surface-400 uppercase tracking-wider mb-2">Total Expenses</div>
+            <div className="font-display text-xl font-bold text-rose-600">
+              {formatNaira(totals.expenses)}
+            </div>
+            <div className="text-xs text-surface-400 mt-1">{totals.expenseCount} transactions</div>
+          </div>
+          <div className="stat-card">
+            <div className="text-xs font-semibold text-surface-400 uppercase tracking-wider mb-2">Net Position</div>
+            <div className={`font-display text-xl font-bold ${totals.sales - totals.expenses >= 0 ? "text-emerald-600" : "text-rose-600"}`}>
+              {formatNaira(totals.sales - totals.expenses)}
+            </div>
+            <div className="text-xs text-surface-400 mt-1">All time</div>
+          </div>
+        </div>
+      )}
 
       <div className="flex gap-3">
         <button
@@ -36,20 +76,9 @@ export default function EntriesPage() {
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
             </svg>
-            Add an Entry
+            Record Transaction
           </span>
         </button>
-        {(entries ?? []).length > 0 && (
-          <button
-            onClick={() => exportEntriesCSV(entries ?? [])}
-            className="flex-1 flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-semibold bg-surface-900 text-white hover:bg-surface-800 active:scale-[0.98] transition-all duration-200 shadow-lg"
-          >
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
-            </svg>
-            Export CSV
-          </button>
-        )}
       </div>
 
       {showForm && (
@@ -66,8 +95,8 @@ export default function EntriesPage() {
                   </svg>
                 </div>
                 <div>
-                  <h2 className="font-display text-base font-bold text-surface-900">Add an Entry</h2>
-                  <p className="text-xs text-surface-400">Record a new transaction</p>
+                  <h2 className="font-display text-base font-bold text-surface-900">New Transaction</h2>
+                  <p className="text-xs text-surface-400">Record a sale or expense</p>
                 </div>
               </div>
               <button
@@ -93,7 +122,7 @@ export default function EntriesPage() {
             {entries ? `${entries.length} Total Entries` : "Loading..."}
           </h2>
         </div>
-        <EntryList entries={entries ?? []} />
+        <EntryList entries={entries ?? []} user={user!} />
       </div>
     </div>
   );

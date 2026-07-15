@@ -12,6 +12,7 @@ export default function AuthPage({
   const [mode, setMode] = useState<"login" | "signup">("login");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -30,16 +31,31 @@ export default function AuthPage({
           setLoading(false);
           return;
         }
+        if (!password.trim()) {
+          setError("Enter a password.");
+          setLoading(false);
+          return;
+        }
+        if (password.trim().length < 6) {
+          setError("Password must be at least 6 characters.");
+          setLoading(false);
+          return;
+        }
         const userId = await signup({
           name: name.trim(),
           email: email.trim(),
-          password: "no-password",
+          password: password.trim(),
         });
         onAuth({ userId, name: name.trim(), email: email.trim() });
       } else {
+        if (!password.trim()) {
+          setError("Enter your password.");
+          setLoading(false);
+          return;
+        }
         const result = await login({
           email: email.trim(),
-          password: "no-password",
+          password: password.trim(),
         });
         onAuth(result);
       }
@@ -117,6 +133,19 @@ export default function AuthPage({
                 placeholder="you@example.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
+                className="input-field"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-surface-500 mb-2 uppercase tracking-wider">
+                Password
+              </label>
+              <input
+                type="password"
+                placeholder="At least 6 characters"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
                 className="input-field"
               />
             </div>

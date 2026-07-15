@@ -146,7 +146,7 @@ export default function OrdersPage() {
             {orders ? `${orders.length} Orders` : "Loading..."}
           </h2>
         </div>
-        <OrderList orders={orders ?? []} />
+        <OrderList orders={orders ?? []} user={user!} />
       </div>
 
       {/* Photo Section */}

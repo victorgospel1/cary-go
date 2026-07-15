@@ -49,19 +49,23 @@ export function exportOrdersCSV(
 
 export function exportEntriesCSV(
   entries: {
-    name: string;
+    type: "sale" | "expense";
+    description: string;
     amount: number;
     quantity: number;
     date: string;
+    paymentMethod: string;
     note?: string;
   }[]
 ) {
-  const headers = ["Name", "Date", "Amount (₦)", "Quantity", "Note"];
+  const headers = ["Date", "Type", "Description", "Amount (₦)", "Qty", "Method", "Note"];
   const rows = entries.map((e) => [
-    e.name,
     e.date,
-    e.amount,
-    e.quantity,
+    e.type,
+    e.description,
+    e.type === "sale" ? e.amount : -e.amount,
+    e.quantity || "",
+    e.paymentMethod,
     e.note || "",
   ]);
   const date = new Date().toISOString().slice(0, 10);

@@ -20,26 +20,48 @@ export const create = mutation({
 });
 
 export const remove = mutation({
-  args: { id: v.id("orders") },
+  args: { id: v.id("orders"), userId: v.id("users") },
   handler: async (ctx, args) => {
+    const order = await ctx.db.get(args.id);
+    if (!order) throw new Error("Order not found.");
+    if (order.userId !== args.userId) throw new Error("Unauthorized.");
     await ctx.db.delete(args.id);
   },
 });
 
 export const togglePaid = mutation({
-  args: { id: v.id("orders"), paid: v.boolean() },
+  args: { id: v.id("orders"), paid: v.boolean(), userId: v.id("users") },
   handler: async (ctx, args) => {
+    const order = await ctx.db.get(args.id);
+    if (!order) throw new Error("Order not found.");
+    if (order.userId !== args.userId) throw new Error("Unauthorized.");
     await ctx.db.patch(args.id, { paid: args.paid });
   },
 });
 
 export const bulkMarkPaid = mutation({
-  args: { ids: v.array(v.id("orders")), paid: v.boolean() },
+  args: { ids: v.array(v.id("orders")), paid: v.boolean(), userId: v.id("users") },
   handler: async (ctx, args) => {
+    const errors: string[] = [];
+    let updated = 0;
     for (const id of args.ids) {
-      await ctx.db.patch(id, { paid: args.paid });
+      try {
+        const order = await ctx.db.get(id);
+        if (!order) {
+          errors.push(`Order ${id} not found.`);
+          continue;
+        }
+        if (order.userId !== args.userId) {
+          errors.push(`Order ${id} unauthorized.`);
+          continue;
+        }
+        await ctx.db.patch(id, { paid: args.paid });
+        updated++;
+      } catch (err) {
+        errors.push(`Failed to update order ${id}: ${err}`);
+      }
     }
-    return args.ids.length;
+    return { updated, errors };
   },
 });
 

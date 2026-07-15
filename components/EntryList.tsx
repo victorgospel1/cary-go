@@ -10,13 +10,22 @@ import EditEntryModal from "@/components/EditEntryModal";
 type Entry = {
   _id: Id<"entries">;
   date: string;
-  name: string;
+  type: "sale" | "expense";
+  description: string;
   amount: number;
   quantity: number;
+  paymentMethod: "cash" | "transfer" | "pos" | "credit";
   note?: string;
 };
 
-export default function EntryList({ entries }: { entries: Entry[] }) {
+const METHOD_LABELS: Record<string, string> = {
+  cash: "Cash",
+  transfer: "Transfer",
+  pos: "POS",
+  credit: "Credit",
+};
+
+export default function EntryList({ entries, user }: { entries: Entry[]; user: { userId: string } }) {
   const removeEntry = useMutation(api.entries.remove);
   const [editing, setEditing] = useState<Entry | null>(null);
   const [deleting, setDeleting] = useState<Id<"entries"> | null>(null);
@@ -26,7 +35,7 @@ export default function EntryList({ entries }: { entries: Entry[] }) {
     if (!search.trim()) return true;
     const q = search.toLowerCase();
     return (
-      e.name.toLowerCase().includes(q) ||
+      e.description.toLowerCase().includes(q) ||
       (e.note && e.note.toLowerCase().includes(q))
     );
   });
@@ -37,7 +46,7 @@ export default function EntryList({ entries }: { entries: Entry[] }) {
 
   async function doDelete() {
     if (!deleting) return;
-    await removeEntry({ id: deleting });
+    await removeEntry({ id: deleting, userId: user.userId as any });
     setDeleting(null);
   }
 
@@ -49,8 +58,8 @@ export default function EntryList({ entries }: { entries: Entry[] }) {
             <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m3.75 9v6m3-3H9m1.5-12H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
           </svg>
         </div>
-        <p className="text-surface-400 text-sm font-medium">No entries yet</p>
-        <p className="text-surface-300 text-xs mt-1">Log your first one above</p>
+        <p className="text-surface-400 text-sm font-medium">No transactions yet</p>
+        <p className="text-surface-300 text-xs mt-1">Record your first sale or expense above</p>
       </div>
     );
   }
@@ -64,7 +73,7 @@ export default function EntryList({ entries }: { entries: Entry[] }) {
           </svg>
           <input
             type="text"
-            placeholder="Search entries by name or note..."
+            placeholder="Search by description or note..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="input-field pl-10"
@@ -81,38 +90,74 @@ export default function EntryList({ entries }: { entries: Entry[] }) {
           >
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-brand-50 flex items-center justify-center shrink-0">
-                  <span className="text-xs font-bold text-brand-600">
-                    {entry.name.charAt(0).toUpperCase()}
-                  </span>
+                <div
+                  className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
+                    entry.type === "sale"
+                      ? "bg-emerald-50"
+                      : "bg-rose-50"
+                  }`}
+                >
+                  {entry.type === "sale" ? (
+                    <svg className="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                  ) : (
+                    <svg className="w-4 h-4 text-rose-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5z" />
+                    </svg>
+                  )}
                 </div>
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
                     <span className="text-surface-900 font-semibold text-sm truncate">
-                      {entry.name}
+                      {entry.description}
+                    </span>
+                    <span
+                      className={`inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold uppercase ${
+                        entry.type === "sale"
+                          ? "bg-emerald-100 text-emerald-700"
+                          : "bg-rose-100 text-rose-700"
+                      }`}
+                    >
+                      {entry.type}
                     </span>
                   </div>
-                  {entry.note && (
-                    <p className="text-surface-400 text-xs mt-0.5 truncate">
-                      {entry.note}
-                    </p>
-                  )}
+                  <div className="flex items-center gap-2 mt-0.5">
+                    <span className="text-xs text-surface-400">
+                      {METHOD_LABELS[entry.paymentMethod]}
+                    </span>
+                    {entry.type === "sale" && entry.quantity > 0 && (
+                      <>
+                        <span className="text-surface-300">&middot;</span>
+                        <span className="text-xs text-surface-400">
+                          {entry.quantity} {entry.quantity === 1 ? "item" : "items"}
+                        </span>
+                      </>
+                    )}
+                    {entry.note && (
+                      <>
+                        <span className="text-surface-300">&middot;</span>
+                        <span className="text-xs text-surface-400 truncate">{entry.note}</span>
+                      </>
+                    )}
+                  </div>
                 </div>
               </div>
             </div>
 
             <div className="flex items-center gap-2 shrink-0">
               <div className="text-right mr-2">
-                <div className="text-brand-600 font-bold text-sm">
-                  {formatNaira(entry.amount)}
-                </div>
-                <div className="text-surface-400 text-xs">
-                  {entry.quantity} {entry.quantity === 1 ? "item" : "items"}
+                <div
+                  className={`font-bold text-sm ${
+                    entry.type === "sale" ? "text-emerald-600" : "text-rose-600"
+                  }`}
+                >
+                  {entry.type === "sale" ? "+" : "-"}{formatNaira(entry.amount)}
                 </div>
               </div>
               <button
                 onClick={() => setEditing(entry)}
-                aria-label={`Edit entry: ${entry.name}`}
+                aria-label={`Edit: ${entry.description}`}
                 className="w-8 h-8 rounded-xl flex items-center justify-center text-surface-300 hover:text-brand-500 hover:bg-brand-50 transition-all duration-200 opacity-0 group-hover:opacity-100"
               >
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
@@ -121,7 +166,7 @@ export default function EntryList({ entries }: { entries: Entry[] }) {
               </button>
               <button
                 onClick={() => confirmDelete(entry._id)}
-                aria-label={`Delete entry: ${entry.name}`}
+                aria-label={`Delete: ${entry.description}`}
                 className="w-8 h-8 rounded-xl flex items-center justify-center text-surface-300 hover:text-rose-500 hover:bg-rose-50 transition-all duration-200 opacity-0 group-hover:opacity-100"
               >
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
@@ -140,7 +185,7 @@ export default function EntryList({ entries }: { entries: Entry[] }) {
       )}
 
       {editing && (
-        <EditEntryModal entry={editing} onClose={() => setEditing(null)} />
+        <EditEntryModal entry={editing} onClose={() => setEditing(null)} user={user} />
       )}
 
       {deleting && (

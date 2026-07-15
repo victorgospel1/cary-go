@@ -17,7 +17,7 @@ type Order = {
   createdAt: number;
 };
 
-export default function OrderList({ orders }: { orders: Order[] }) {
+export default function OrderList({ orders, user }: { orders: Order[]; user: { userId: string } }) {
   const removeOrder = useMutation(api.orders.remove);
   const togglePaid = useMutation(api.orders.togglePaid);
   const bulkMarkPaidMutation = useMutation(api.orders.bulkMarkPaid);
@@ -65,6 +65,7 @@ export default function OrderList({ orders }: { orders: Order[] }) {
     await bulkMarkPaidMutation({
       ids: Array.from(selected) as Id<"orders">[],
       paid: true,
+      userId: user.userId as any,
     });
     setSelected(new Set());
     setBulkMode(false);
@@ -76,7 +77,7 @@ export default function OrderList({ orders }: { orders: Order[] }) {
 
   async function doDelete() {
     if (!deleting) return;
-    await removeOrder({ id: deleting });
+    await removeOrder({ id: deleting, userId: user.userId as any });
     setDeleting(null);
   }
 
@@ -254,7 +255,7 @@ export default function OrderList({ orders }: { orders: Order[] }) {
               {!bulkMode && (
                 <>
                   <button
-                    onClick={() => togglePaid({ id: order._id, paid: !order.paid })}
+                    onClick={() => togglePaid({ id: order._id, paid: !order.paid, userId: user.userId as any })}
                     className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all duration-200 border ${
                       order.paid
                         ? "bg-emerald-50 text-emerald-600 border-emerald-200 hover:bg-emerald-100"

@@ -18,18 +18,26 @@ import { formatNaira } from "@/lib/format";
 
 type Summary = {
   date: string;
-  totalAmount: number;
+  sales: number;
+  expenses: number;
+  cashSales: number;
+  transferSales: number;
+  posSales: number;
+  creditSales: number;
+  cashExpenses: number;
+  transferExpenses: number;
   totalQuantity: number;
-  count: number;
+  salesCount: number;
+  expenseCount: number;
 };
 
-const COLORS = ["#f97316", "#10b981", "#8b5cf6", "#06b6d4", "#f43f5e", "#eab308"];
+const COLORS = ["#10b981", "#f43f5e", "#f97316", "#8b5cf6", "#06b6d4", "#eab308"];
 
 function formatNairaAxis(amount: number) {
-  if (amount >= 1_000_000_000) return `₦${(amount / 1_000_000_000).toFixed(1)}B`;
-  if (amount >= 1_000_000) return `₦${(amount / 1_000_000).toFixed(1)}M`;
-  if (amount >= 1_000) return `₦${(amount / 1_000).toFixed(1)}K`;
-  return `₦${amount}`;
+  if (amount >= 1_000_000_000) return `\u20A6${(amount / 1_000_000_000).toFixed(1)}B`;
+  if (amount >= 1_000_000) return `\u20A6${(amount / 1_000_000).toFixed(1)}M`;
+  if (amount >= 1_000) return `\u20A6${(amount / 1_000).toFixed(1)}K`;
+  return `\u20A6${amount}`;
 }
 
 const CustomTooltip = ({ active, payload, label }: any) => {
@@ -39,7 +47,7 @@ const CustomTooltip = ({ active, payload, label }: any) => {
         <p className="text-xs font-medium text-surface-500 mb-1">{label}</p>
         {payload.map((entry: any, i: number) => (
           <p key={i} className="text-sm font-semibold" style={{ color: entry.color }}>
-            {entry.name}: {entry.name.includes("Amount") || entry.name.includes("Revenue") || entry.name.includes("Total") ? formatNaira(entry.value) : entry.value.toLocaleString()}
+            {entry.name}: {formatNaira(entry.value)}
           </p>
         ))}
       </div>
@@ -48,23 +56,18 @@ const CustomTooltip = ({ active, payload, label }: any) => {
   return null;
 };
 
-export function MonthlyGainBarChart({ summaries }: { summaries: Summary[] }) {
+export function MonthlySalesBarChart({ summaries }: { summaries: Summary[] }) {
   const monthlyData = useMemo(() => {
-    const byMonth = new Map<string, { amount: number; quantity: number; count: number }>();
+    const byMonth = new Map<string, { sales: number; expenses: number }>();
 
     for (const s of summaries) {
       const monthKey = s.date.substring(0, 7);
       const existing = byMonth.get(monthKey);
       if (existing) {
-        existing.amount += s.totalAmount;
-        existing.quantity += s.totalQuantity;
-        existing.count += s.count;
+        existing.sales += s.sales;
+        existing.expenses += s.expenses;
       } else {
-        byMonth.set(monthKey, {
-          amount: s.totalAmount,
-          quantity: s.totalQuantity,
-          count: s.count,
-        });
+        byMonth.set(monthKey, { sales: s.sales, expenses: s.expenses });
       }
     }
 
@@ -76,9 +79,8 @@ export function MonthlyGainBarChart({ summaries }: { summaries: Summary[] }) {
         const month = d.toLocaleDateString("en-GB", { month: "short", year: "numeric", timeZone: "Africa/Lagos" });
         return {
           month,
-          "Total Revenue": data.amount,
-          "Units Sold": data.quantity,
-          "Sales Count": data.count,
+          Sales: data.sales,
+          Expenses: data.expenses,
         };
       });
   }, [summaries]);
@@ -88,14 +90,14 @@ export function MonthlyGainBarChart({ summaries }: { summaries: Summary[] }) {
   return (
     <div className="glass-card p-6">
       <div className="flex items-center gap-3 mb-6">
-        <div className="w-10 h-10 rounded-2xl gradient-brand flex items-center justify-center">
+        <div className="w-10 h-10 rounded-2xl gradient-emerald flex items-center justify-center">
           <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
           </svg>
         </div>
         <div>
-          <h3 className="font-display text-lg font-bold text-surface-900">Monthly Revenue</h3>
-          <p className="text-sm text-surface-400">Last 6 months breakdown</p>
+          <h3 className="font-display text-lg font-bold text-surface-900">Monthly Overview</h3>
+          <p className="text-sm text-surface-400">Sales vs Expenses, last 6 months</p>
         </div>
       </div>
       <ResponsiveContainer width="100%" height={320}>
@@ -114,21 +116,23 @@ export function MonthlyGainBarChart({ summaries }: { summaries: Summary[] }) {
             tickFormatter={formatNairaAxis}
           />
           <Tooltip content={<CustomTooltip />} />
-          <Bar dataKey="Total Revenue" fill="#f97316" radius={[6, 6, 0, 0]} maxBarSize={48} />
+          <Legend />
+          <Bar dataKey="Sales" fill="#10b981" radius={[6, 6, 0, 0]} maxBarSize={48} />
+          <Bar dataKey="Expenses" fill="#f43f5e" radius={[6, 6, 0, 0]} maxBarSize={48} />
         </BarChart>
       </ResponsiveContainer>
     </div>
   );
 }
 
-export function MonthlyGainPieChart({ summaries }: { summaries: Summary[] }) {
+export function MonthlySalesPieChart({ summaries }: { summaries: Summary[] }) {
   const monthlyData = useMemo(() => {
     const byMonth = new Map<string, number>();
 
     for (const s of summaries) {
       const monthKey = s.date.substring(0, 7);
       const existing = byMonth.get(monthKey) || 0;
-      byMonth.set(monthKey, existing + s.totalAmount);
+      byMonth.set(monthKey, existing + s.sales);
     }
 
     return Array.from(byMonth.entries())
@@ -156,7 +160,7 @@ export function MonthlyGainPieChart({ summaries }: { summaries: Summary[] }) {
           </svg>
         </div>
         <div>
-          <h3 className="font-display text-lg font-bold text-surface-900">Revenue Share</h3>
+          <h3 className="font-display text-lg font-bold text-surface-900">Sales by Month</h3>
           <p className="text-sm text-surface-400">Monthly distribution</p>
         </div>
       </div>
@@ -177,7 +181,7 @@ export function MonthlyGainPieChart({ summaries }: { summaries: Summary[] }) {
             ))}
           </Pie>
           <Tooltip
-            formatter={(value: any) => [formatNaira(Number(value)), "Revenue"]}
+            formatter={(value: any) => [formatNaira(Number(value)), "Sales"]}
             contentStyle={{
               background: "rgba(255,255,255,0.95)",
               border: "1px solid #e4e4e7",

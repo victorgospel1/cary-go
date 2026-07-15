@@ -8,28 +8,39 @@ import { Id } from "@/convex/_generated/dataModel";
 type Entry = {
   _id: Id<"entries">;
   date: string;
-  name: string;
+  type: "sale" | "expense";
+  description: string;
   amount: number;
   quantity: number;
+  paymentMethod: "cash" | "transfer" | "pos" | "credit";
   note?: string;
 };
+
+const SALE_METHODS = ["cash", "transfer", "pos", "credit"] as const;
+const EXPENSE_METHODS = ["cash", "transfer"] as const;
 
 export default function EditEntryModal({
   entry,
   onClose,
+  user,
 }: {
   entry: Entry;
   onClose: () => void;
+  user: { userId: string };
 }) {
   const updateEntry = useMutation(api.entries.update);
 
   const [date, setDate] = useState(entry.date);
-  const [name, setName] = useState(entry.name);
+  const [type, setType] = useState<"sale" | "expense">(entry.type);
+  const [description, setDescription] = useState(entry.description);
   const [amount, setAmount] = useState(String(entry.amount || ""));
   const [quantity, setQuantity] = useState(String(entry.quantity || ""));
+  const [paymentMethod, setPaymentMethod] = useState(entry.paymentMethod);
   const [note, setNote] = useState(entry.note ?? "");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+
+  const methods = type === "sale" ? SALE_METHODS : EXPENSE_METHODS;
 
   function sanitizeAmount(v: string) {
     return v.replace(/[^0-9.]/g, "").replace(/(\..*)\./g, "$1");
@@ -50,8 +61,8 @@ export default function EditEntryModal({
     e.preventDefault();
     setError("");
 
-    if (!name.trim()) {
-      setError("Name is required.");
+    if (!description.trim()) {
+      setError("Description is required.");
       return;
     }
 
@@ -59,10 +70,13 @@ export default function EditEntryModal({
     try {
       await updateEntry({
         id: entry._id,
+        userId: user.userId as any,
         date,
-        name: name.trim(),
+        type,
+        description: description.trim(),
         amount: Number(amount) || 0,
-        quantity: Number(quantity) || 0,
+        quantity: type === "sale" ? (Number(quantity) || 0) : 0,
+        paymentMethod,
         note: note.trim() || undefined,
       });
       onClose();
@@ -76,86 +90,129 @@ export default function EditEntryModal({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 backdrop-blur-sm">
       <div
-        className="w-full max-w-xl mx-4 rounded-2xl border border-orange-200 bg-white shadow-2xl p-8 space-y-5"
+        className="w-full max-w-xl mx-4 rounded-2xl bg-white shadow-2xl p-6 space-y-5"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between">
-          <h2 className="font-display text-lg font-bold text-neutral-900">
-            Edit entry
+          <h2 className="font-display text-lg font-bold text-surface-900">
+            Edit Transaction
           </h2>
           <button
             onClick={onClose}
-            className="text-neutral-400 hover:text-neutral-900 text-lg leading-none px-1 transition-colors"
+            className="text-surface-400 hover:text-surface-900 text-lg leading-none px-1 transition-colors"
           >
             &times;
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-5">
-          <div className="grid grid-cols-2 gap-5">
-            <div>
-              <label className="block text-xs uppercase tracking-widest text-neutral-400 mb-1.5">
-                Date
-              </label>
-              <input
-                type="date"
-                value={date}
-                onChange={(e) => setDate(e.target.value)}
-                className="w-full bg-orange-50/50 border border-orange-200/60 rounded-lg px-3 py-2.5 text-sm text-neutral-900 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/15 outline-none transition-colors"
-              />
-            </div>
-            <div>
-              <label className="block text-xs uppercase tracking-widest text-neutral-400 mb-1.5">
-                Name
-              </label>
-              <input
-                type="text"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                className="w-full bg-orange-50/50 border border-orange-200/60 rounded-lg px-3 py-2.5 text-sm text-neutral-900 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/15 outline-none transition-colors"
-              />
-            </div>
-          </div>
+        <div className="flex rounded-xl bg-surface-100 p-1 gap-1">
+          {(["sale", "expense"] as const).map((t) => (
+            <button
+              key={t}
+              type="button"
+              onClick={() => {
+                setType(t);
+                setPaymentMethod("cash");
+              }}
+              className={`flex-1 py-2 rounded-lg text-sm font-semibold transition-all ${
+                type === t
+                  ? t === "sale"
+                    ? "bg-emerald-500 text-white shadow"
+                    : "bg-rose-500 text-white shadow"
+                  : "text-surface-500"
+              }`}
+            >
+              {t === "sale" ? "Sale" : "Expense"}
+            </button>
+          ))}
+        </div>
 
-          <div className="grid grid-cols-2 gap-5">
-            <div>
-              <label className="block text-xs uppercase tracking-widest text-neutral-400 mb-1.5">
-                Amount (₦)
-              </label>
-              <input
-                type="text"
-                inputMode="decimal"
-                placeholder="0"
-                value={amount}
-                onChange={(e) => setAmount(sanitizeAmount(e.target.value))}
-                className="w-full bg-orange-50/50 border border-orange-200/60 rounded-lg px-3 py-2.5 text-sm text-orange-600 placeholder:text-neutral-400 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/15 outline-none transition-colors"
-              />
-            </div>
-            <div>
-              <label className="block text-xs uppercase tracking-widest text-neutral-400 mb-1.5">
-                Quantity
-              </label>
-              <input
-                type="text"
-                inputMode="numeric"
-                placeholder="0"
-                value={quantity}
-                onChange={(e) => setQuantity(sanitizeQty(e.target.value))}
-                className="w-full bg-orange-50/50 border border-orange-200/60 rounded-lg px-3 py-2.5 text-sm text-orange-600 placeholder:text-neutral-400 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/15 outline-none transition-colors"
-              />
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <label className="block text-xs font-semibold text-surface-500 mb-1.5 uppercase tracking-wider">
+              Payment Method
+            </label>
+            <div className="flex gap-2">
+              {methods.map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  onClick={() => setPaymentMethod(m)}
+                  className={`flex-1 py-2 rounded-xl text-sm font-semibold border transition-all ${
+                    paymentMethod === m
+                      ? "border-brand-500 bg-brand-50 text-brand-700"
+                      : "border-surface-200 bg-white text-surface-500"
+                  }`}
+                >
+                  {m.charAt(0).toUpperCase() + m.slice(1)}
+                </button>
+              ))}
             </div>
           </div>
 
           <div>
-            <label className="block text-xs uppercase tracking-widest text-neutral-400 mb-1.5">
+            <label className="block text-xs font-semibold text-surface-500 mb-1.5 uppercase tracking-wider">
+              Description
+            </label>
+            <input
+              type="text"
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              className="input-field"
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-semibold text-surface-500 mb-1.5 uppercase tracking-wider">
+                Amount (&#8358;)
+              </label>
+              <input
+                type="text"
+                inputMode="decimal"
+                value={amount}
+                onChange={(e) => setAmount(sanitizeAmount(e.target.value))}
+                className="input-field font-semibold"
+              />
+            </div>
+            {type === "sale" && (
+              <div>
+                <label className="block text-xs font-semibold text-surface-500 mb-1.5 uppercase tracking-wider">
+                  Quantity
+                </label>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  value={quantity}
+                  onChange={(e) => setQuantity(sanitizeQty(e.target.value))}
+                  className="input-field font-semibold"
+                />
+              </div>
+            )}
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-surface-500 mb-1.5 uppercase tracking-wider">
+              Date
+            </label>
+            <input
+              type="date"
+              value={date}
+              onChange={(e) => setDate(e.target.value)}
+              className="input-field"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-surface-500 mb-1.5 uppercase tracking-wider">
               Note
             </label>
             <input
               type="text"
-              placeholder="Optional note"
+              placeholder="Optional"
               value={note}
               onChange={(e) => setNote(e.target.value)}
-              className="w-full bg-orange-50/50 border border-orange-200/60 rounded-lg px-3 py-2.5 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/15 outline-none transition-colors"
+              className="input-field"
             />
           </div>
 
@@ -165,16 +222,16 @@ export default function EditEntryModal({
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 bg-neutral-100 border border-neutral-200 text-neutral-600 rounded-lg py-2.5 text-sm hover:bg-neutral-200 transition-colors"
+              className="flex-1 btn-secondary"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="flex-1 bg-orange-600 text-white rounded-lg py-2.5 text-sm font-medium hover:bg-orange-500 transition-colors disabled:opacity-50"
+              className="flex-1 btn-primary"
             >
-              {saving ? "Saving..." : "Update entry"}
+              {saving ? "Saving..." : "Update"}
             </button>
           </div>
         </form>

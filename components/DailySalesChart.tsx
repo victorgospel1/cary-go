@@ -9,14 +9,23 @@ import {
   CartesianGrid,
   Tooltip,
   ResponsiveContainer,
+  Legend,
 } from "recharts";
 import { formatNaira } from "@/lib/format";
 
 type Summary = {
   date: string;
-  totalAmount: number;
+  sales: number;
+  expenses: number;
+  cashSales: number;
+  transferSales: number;
+  posSales: number;
+  creditSales: number;
+  cashExpenses: number;
+  transferExpenses: number;
   totalQuantity: number;
-  count: number;
+  salesCount: number;
+  expenseCount: number;
 };
 
 function formatNairaAxis(amount: number) {
@@ -33,7 +42,7 @@ const CustomTooltip = ({ active, payload, label }: any) => {
         <p className="text-xs font-medium text-surface-500 mb-1">{label}</p>
         {payload.map((entry: any, i: number) => (
           <p key={i} className="text-sm font-semibold" style={{ color: entry.color }}>
-            {entry.name}: {entry.name === "Revenue" ? formatNaira(entry.value) : entry.value.toLocaleString()}
+            {entry.name}: {formatNaira(entry.value)}
           </p>
         ))}
       </div>
@@ -43,7 +52,7 @@ const CustomTooltip = ({ active, payload, label }: any) => {
 };
 
 export default function DailySalesChart({ summaries }: { summaries: Summary[] }) {
-  const dailyData = useMemo(() => {
+  const chartData = useMemo(() => {
     return summaries
       .slice(0, 14)
       .reverse()
@@ -52,14 +61,14 @@ export default function DailySalesChart({ summaries }: { summaries: Summary[] })
         const label = d.toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "Africa/Lagos" });
         return {
           date: label,
-          Revenue: s.totalAmount,
-          Items: s.totalQuantity,
-          Sales: s.count,
+          Sales: s.sales,
+          Expenses: s.expenses,
+          Net: s.sales - s.expenses,
         };
       });
   }, [summaries]);
 
-  if (dailyData.length === 0) return null;
+  if (chartData.length === 0) return null;
 
   return (
     <div className="glass-card p-6">
@@ -70,12 +79,12 @@ export default function DailySalesChart({ summaries }: { summaries: Summary[] })
           </svg>
         </div>
         <div>
-          <h3 className="font-display text-lg font-bold text-surface-900">Daily Sales</h3>
-          <p className="text-sm text-surface-400">Last 14 days overview</p>
+          <h3 className="font-display text-lg font-bold text-surface-900">Daily Cash Book</h3>
+          <p className="text-sm text-surface-400">Sales vs Expenses (last 14 days)</p>
         </div>
       </div>
       <ResponsiveContainer width="100%" height={320}>
-        <BarChart data={dailyData} barGap={4}>
+        <BarChart data={chartData} barGap={4}>
           <CartesianGrid strokeDasharray="3 3" stroke="#f4f4f5" />
           <XAxis
             dataKey="date"
@@ -93,7 +102,9 @@ export default function DailySalesChart({ summaries }: { summaries: Summary[] })
             tickFormatter={formatNairaAxis}
           />
           <Tooltip content={<CustomTooltip />} />
-          <Bar dataKey="Revenue" fill="#06b6d4" radius={[6, 6, 0, 0]} maxBarSize={40} />
+          <Legend />
+          <Bar dataKey="Sales" fill="#10b981" radius={[6, 6, 0, 0]} maxBarSize={32} />
+          <Bar dataKey="Expenses" fill="#f43f5e" radius={[6, 6, 0, 0]} maxBarSize={32} />
         </BarChart>
       </ResponsiveContainer>
     </div>

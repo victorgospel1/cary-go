@@ -87,8 +87,9 @@ export default function PhotoSection() {
   }
 
   async function handleDelete(id: Id<"photos">) {
+    if (!user) return;
     try {
-      await removePhoto({ id });
+      await removePhoto({ id, userId: user.userId as any });
     } catch {
       // silent
     }
